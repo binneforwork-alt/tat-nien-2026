@@ -76,7 +76,7 @@ function nutTai(b){var n=tao('button','nut','Tải lại');n.onclick=function(){
 function ve(){
   if(!D){dau('Chúc mừng năm mới');tin('Chưa kết nối được','Kiểm tra mạng rồi bấm Tải lại.');nutTai($('tin'));return}
   $('tin').hidden=true;$('luoi').hidden=true;
-  if(D.trangThai==='CHỜ'){dau('Chúc mừng năm mới');tin('Điều bất ngờ sắp bắt đầu','Giữ trang này mở, trang sẽ tự cập nhật.');nutTai($('tin'));return}
+  if(D.trangThai==='CHỜ'){dau('Chúc mừng năm mới');tin('Điều bất ngờ sắp bắt đầu','Bạn không cần bấm gì. Khi đến giờ, trang sẽ tự chuyển trong khoảng nửa phút.');return}
   var cu=null;try{cu=JSON.parse(doc(khoa()))}catch(e){}
   if(cu){xong(cu);return}
   dau('Nụ cười Việt Hương',D.trangThai==='MỞ'?'Chạm vào nụ cười bạn thích nhất. Mỗi người có một phiếu.':'');
