@@ -140,6 +140,7 @@ function duLieuBinhChon() {
   };
 }
 
+/** p.doi = true khi khách bấm Đổi lựa chọn: ghi thêm dòng mới, khi kiểm chỉ tính dòng cuối của điện thoại đó */
 function guiPhieu(p) {
   p = p || {};
   var c = caiDat_();
@@ -147,46 +148,57 @@ function guiPhieu(p) {
   if (p.dot !== c.dot) return { ok: false, ma: 'TAI_LAI' };
   var tb = String(p.tb || '');
   if (!/^[a-z0-9-]{8,40}$/.test(tb)) return { ok: false, ma: 'TAI_LAI' };
+  var anh = dsAnh_().filter(function (a) { return a.id === p.anh; })[0];
+
+  var cache = CacheService.getScriptCache(), kTb = 'd|' + c.dot + '|' + tb;
+  if (p.doi === true || cache.get(kTb)) {
+    var cu = phieuHopLe_(c).filter(function (r) { return r.tb === tb; })[0];
+    if (cu) {
+      if (p.doi !== true || cu.anh === p.anh) return { ok: true, daBau: true, anh: cu.anh };
+      if (!anh) return { ok: false, ma: 'MAT_ANH' };
+      tab_(TAB.phieu).appendRow([new Date(), c.dot, cu.so, tb, anh.so, anh.id]);
+      cache.put(kTb, '1', 21600);
+      if (c.dungSo) cache.put('s|' + c.dot + '|' + cu.so, '1', 21600);
+      return { ok: true, daDoi: true, anh: anh.id };
+    }
+  }
+
   var so = '';
   if (c.dungSo) {
     if (!/^\d{1,5}$/.test(String(p.so))) return { ok: false, ma: 'SAI_SO' };
     so = parseInt(p.so, 10);
     if (so < 1 || so > c.soMax) return { ok: false, ma: 'SAI_SO' };
   }
-  var anh = dsAnh_().filter(function (a) { return a.id === p.anh; })[0];
   if (!anh) return { ok: false, ma: 'MAT_ANH' };
+  var kSo = 's|' + c.dot + '|' + so;
+  // Đối chiếu với tab PHIẾU, phòng khi ban tổ chức đã xoá dòng phiếu
+  if (c.dungSo && cache.get(kSo) && phieuHopLe_(c).some(function (r) { return r.so === so; })) return { ok: false, ma: 'SO_DA_DUNG' };
 
-  var cache = CacheService.getScriptCache();
-  var kSo = 's|' + c.dot + '|' + so, kTb = 'd|' + c.dot + '|' + tb;
-  var cu = cache.getAll([kSo, kTb]);
-  if ((c.dungSo && cu[kSo]) || cu[kTb]) {
-    // Đối chiếu lại với tab PHIẾU, phòng khi ban tổ chức đã xoá dòng phiếu
-    var trung = phieuHopLe_(c).filter(function (r) { return r.tb === tb || (c.dungSo && r.so === so); });
-    var cuaToi = trung.filter(function (r) { return r.tb === tb; })[0];
-    if (cuaToi) return { ok: true, daBau: true, anh: cuaToi.anh, so: cuaToi.so };
-    if (trung.length) return { ok: false, ma: 'SO_DA_DUNG' };
-  }
   tab_(TAB.phieu).appendRow([new Date(), c.dot, so, tb, anh.so, anh.id]);
   var luu = {}; luu[kTb] = '1'; if (c.dungSo) luu[kSo] = '1';
   cache.putAll(luu, 21600);
-  return { ok: true, anh: anh.id, so: so };
+  return { ok: true, anh: anh.id };
 }
 
 /* ---------- Kiểm phiếu ---------- */
 
-/** Mỗi số bốc thăm và mỗi máy chỉ tính phiếu đầu tiên trong đợt hiện tại */
+/** Mỗi điện thoại một phiếu, lấy lựa chọn cuối cùng. Số bốc thăm (nếu dùng) thuộc về máy bầu trước. */
 function phieuHopLe_(c) {
   var sh = tab_(TAB.phieu), n = sh.getLastRow() - 1;
   if (n < 1) return [];
-  var daSo = {}, daTb = {};
-  return sh.getRange(2, 1, n, 6).getValues().map(function (r) {
-    return { dot: String(r[1]).normalize('NFC').trim(), so: r[2] === '' ? '' : Number(r[2]), tb: String(r[3]), anh: String(r[5]) };
-  }).filter(function (r) {
-    if (r.dot !== c.dot || !r.tb || daTb[r.tb]) return false;
-    if (c.dungSo && (!r.so || daSo[r.so])) return false;
-    daTb[r.tb] = true; daSo[r.so] = true;
-    return true;
+  var theoMay = {}, chuSo = {};
+  sh.getRange(2, 1, n, 6).getValues().forEach(function (v, i) {
+    var r = { dot: String(v[1]).normalize('NFC').trim(), so: v[2] === '' ? '' : Number(v[2]), tb: String(v[3]), anh: String(v[5]), i: i };
+    if (r.dot !== c.dot || !r.tb) return;
+    if (c.dungSo) {
+      if (!r.so || (chuSo[r.so] && chuSo[r.so] !== r.tb)) return;
+      if (theoMay[r.tb] && theoMay[r.tb].so !== r.so) return;
+      chuSo[r.so] = r.tb;
+    }
+    if (theoMay[r.tb] && theoMay[r.tb].anh === r.anh) return;
+    theoMay[r.tb] = r;
   });
+  return Object.keys(theoMay).map(function (k) { return theoMay[k]; }).sort(function (a, b) { return a.i - b.i; });
 }
 
 /** Xếp theo số phiếu. Bằng phiếu thì ảnh đạt số phiếu đó trước xếp trên. */

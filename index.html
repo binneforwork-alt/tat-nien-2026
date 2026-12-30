@@ -21,6 +21,8 @@ main{max-width:860px;margin:-28px auto 0;padding:0 14px 48px}
 .o{position:relative;padding:0;background:#c9daf3;border-radius:14px;overflow:hidden;aspect-ratio:4/5;display:block;width:100%}
 .o img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .o span{position:absolute;left:0;right:0;bottom:0;padding:28px 10px 9px;text-align:left;color:#fff;font-weight:700;font-size:.9rem;line-height:1.25;background:linear-gradient(transparent,rgba(0,26,70,.85))}
+.o.dang{box-shadow:0 0 0 5px var(--mai)}
+.o em{position:absolute;top:8px;left:8px;background:var(--mai);color:var(--muc);font-style:normal;font-weight:700;font-size:.82rem;padding:4px 9px;border-radius:8px}
 .o:active{transform:scale(.98)}
 dialog{border:0;padding:0;margin:auto;width:min(100vw - 20px,460px);max-height:calc(100dvh - 20px);border-radius:20px;background:#fff;color:var(--muc);overflow:auto}
 dialog::backdrop{background:rgba(0,26,70,.8)}
@@ -49,6 +51,7 @@ label{display:block;margin-top:12px;font-weight:600}
 </header>
 <main>
   <div id="luoi" class="luoi" hidden></div>
+  <button id="giu" class="phu" type="button" hidden>Giữ lựa chọn cũ</button>
   <div id="tin" class="tin" hidden aria-live="polite"></div>
 </main>
 <dialog id="hop" aria-labelledby="hten">
@@ -63,7 +66,7 @@ label{display:block;margin-top:12px;font-weight:600}
   </form>
 </dialog>
 <script>
-var D=null,chon=null,dangGui=false,bo={};
+var D=null,chon=null,dangGui=false,dangDoi=false,bo={};
 function doc(k){try{return localStorage.getItem(k)}catch(e){return bo[k]||null}}
 function ghi(k,v){bo[k]=v;try{localStorage.setItem(k,v)}catch(e){}}
 var tb=doc('vh_tb');
@@ -73,54 +76,63 @@ function tron(ds){ds=ds.slice();for(var i=ds.length-1;i>0;i--){var j=Math.floor(
 function dau(t,m){$('tieude').textContent=t;$('mo').textContent=m||'';$('mo').hidden=!m}
 function tin(h,p,them){var b=$('tin');b.textContent='';if(them)them(b);b.appendChild(tao('h2','',h));if(p)b.appendChild(tao('p','',p));b.hidden=false;$('luoi').hidden=true}
 function nutTai(b){var n=tao('button','nut','Tải lại');n.onclick=function(){n.disabled=true;lamMoi()};b.appendChild(n)}
+function phieuCu(){try{return JSON.parse(doc(khoa()))}catch(e){return null}}
 function ve(){
   if(!D){dau('Chúc mừng năm mới');tin('Chưa kết nối được','Kiểm tra mạng rồi bấm Tải lại.');nutTai($('tin'));return}
-  $('tin').hidden=true;$('luoi').hidden=true;
+  $('tin').hidden=$('luoi').hidden=$('giu').hidden=true;
   if(D.trangThai==='CHỜ'){dau('Chúc mừng năm mới');tin('Điều bất ngờ sắp bắt đầu','Bạn không cần bấm gì. Khi đến giờ, trang sẽ tự chuyển trong khoảng nửa phút.');return}
-  var cu=null;try{cu=JSON.parse(doc(khoa()))}catch(e){}
-  if(cu){xong(cu);return}
-  dau('Nụ cười Việt Hương',D.trangThai==='MỞ'?'Chạm vào nụ cười bạn thích nhất. Mỗi người có một phiếu.':'');
+  var cu=phieuCu();dangDoi=dangDoi&&!!cu&&D.trangThai==='MỞ';
+  if(cu&&!dangDoi){xong(cu);return}
+  if(dangDoi)dau('Đổi lựa chọn','Chạm vào nụ cười khác để đổi phiếu của bạn.');
+  else dau('Nụ cười Việt Hương',D.trangThai==='MỞ'?'Chạm vào nụ cười bạn thích nhất. Mỗi người có một phiếu.':'');
   if(D.trangThai==='ĐÓNG'){tin('Đã đóng bình chọn','Kết quả sẽ được công bố trên sân khấu.');return}
   if(!D.anh.length){tin('Ảnh đang được tải lên','Trang sẽ tự cập nhật sau ít giây.');nutTai($('tin'));return}
-  var l=$('luoi');l.textContent='';
-  tron(D.anh).forEach(function(a){
+  var l=$('luoi');l.textContent='';$('giu').hidden=!dangDoi;
+  var ds=tron(D.anh);if(dangDoi)ds.sort(function(a,b){return (b.id===cu.id)-(a.id===cu.id)});
+  ds.forEach(function(a){
     var o=tao('button','o');o.type='button';
     var i=tao('img');i.loading='lazy';i.alt='';ganAnh(i,a.id,480);
     o.appendChild(i);o.appendChild(tao('span','',a.ten?a.so+'. '+a.ten:'Số '+a.so));
-    o.setAttribute('aria-label',tenAnh(a));
-    o.onclick=function(){mo(a)};l.appendChild(o);
+    o.setAttribute('aria-label',tenAnh(a)+(dangDoi&&a.id===cu.id?', ảnh bạn đang chọn':''));
+    if(dangDoi&&a.id===cu.id){o.classList.add('dang');o.appendChild(tao('em','','Bạn đang chọn'))}
+    o.onclick=function(){if(dangDoi&&a.id===cu.id)giuCu();else mo(a)};l.appendChild(o);
   });
   l.hidden=false;
 }
-function xong(p){
+function giuCu(){dangDoi=false;ve();scrollTo(0,0)}
+$('giu').onclick=giuCu;
+function xong(p,daDoi){
+  $('luoi').hidden=$('giu').hidden=true;
   dau('Cảm ơn bạn');
-  tin('Đã ghi nhận phiếu của bạn','Kết quả sẽ được công bố trên sân khấu.',function(b){
+  tin(daDoi?'Đã đổi phiếu của bạn':'Đã ghi nhận phiếu của bạn','Kết quả sẽ được công bố trên sân khấu.',function(b){
     if(p.id){var i=tao('img');i.alt='Ảnh bạn đã bình chọn: '+p.ten;ganAnh(i,p.id,800);b.appendChild(i);
     b.insertAdjacentHTML('beforeend','<svg class="cuoi" viewBox="0 0 200 60" aria-hidden="true"><path d="M12 12 Q100 78 188 12"/></svg>')}
   });
+  if(D.trangThai==='MỞ'){var n=tao('button','phu','Đổi lựa chọn');n.type='button';n.onclick=function(){n.disabled=true;n.textContent='Đang tải ảnh…';dangDoi=true;lamMoi().then(function(){scrollTo(0,0)})};$('tin').appendChild(n)}
   scrollTo(0,0);
 }
 function loi(t){$('loi').textContent=t||'';$('loi').hidden=!t}
-function mo(a){chon=a;loi('');$('hten').textContent=tenAnh(a);$('hanh').alt=tenAnh(a);$('hanh').removeAttribute('src');ganAnh($('hanh'),a.id,1000);$('oso').hidden=!D.dungSo;$('hop').showModal();$('hop').scrollTop=0;$('dong').focus({preventScroll:true})}
+function mo(a){chon=a;loi('');$('hten').textContent=tenAnh(a);$('hanh').alt=tenAnh(a);$('hanh').removeAttribute('src');ganAnh($('hanh'),a.id,1000);$('oso').hidden=!D.dungSo||dangDoi;het();$('hop').showModal();$('hop').scrollTop=0;$('dong').focus({preventScroll:true})}
 $('dong').onclick=function(){if(!dangGui)$('hop').close()};
 $('hop').addEventListener('cancel',function(e){if(dangGui)e.preventDefault()});
 $('hop').onclick=function(e){if(e.target===$('hop')&&!dangGui)$('hop').close()};
 $('mau').onsubmit=function(e){
   e.preventDefault();if(dangGui)return;
   var so=$('so').value.trim();
-  if(D.dungSo&&(!/^\d+$/.test(so)||+so<1||+so>D.soMax)){loi('Nhập số bốc thăm in trên phiếu bạn nhận lúc check-in (từ 1 đến '+D.soMax+').');$('so').focus();return}
+  if(D.dungSo&&!dangDoi&&(!/^\d+$/.test(so)||+so<1||+so>D.soMax)){loi('Nhập số bốc thăm in trên phiếu bạn nhận lúc check-in (từ 1 đến '+D.soMax+').');$('so').focus();return}
   loi('');dangGui=true;$('gui').disabled=$('dong').disabled=true;$('gui').textContent='Đang gửi phiếu…';
   var a=chon;
-  goi('guiPhieu',[{dot:D.dot,so:so,tb:tb,anh:a.id}]).then(function(r){
+  goi('guiPhieu',[{dot:D.dot,so:so,tb:tb,anh:a.id,doi:dangDoi}]).then(function(r){
     het();
-    if(r.ok){var b=D.anh.filter(function(x){return x.id===r.anh})[0];var p=b?{id:b.id,ten:tenAnh(b)}:{};ghi(khoa(),JSON.stringify(p));$('hop').close();xong(p);return}
+    if(r.ok&&dangDoi&&r.anh!==a.id){loi('Chưa đổi được phiếu. Bấm lại để thử.');return}
+    if(r.ok){var vuaDoi=dangDoi;dangDoi=false;var b=D.anh.filter(function(x){return x.id===r.anh})[0];var p=b?{id:b.id,ten:tenAnh(b)}:{};ghi(khoa(),JSON.stringify(p));$('hop').close();xong(p,vuaDoi);return}
     if(r.ma==='SAI_SO')loi('Số bốc thăm chưa đúng. Kiểm tra lại số trên phiếu của bạn.');
     else if(r.ma==='SO_DA_DUNG')loi('Số '+so+' đã được dùng để bình chọn. Kiểm tra lại số của bạn, hoặc báo ban tổ chức.');
     else if(r.ma==='MAT_ANH'){$('hop').close();lamMoi()}
     else{$('hop').close();lamMoi()}
   },function(){het();loi('Chưa gửi được phiếu. Kiểm tra mạng rồi bấm lại nút bình chọn.')});
 };
-function het(){dangGui=false;$('gui').disabled=$('dong').disabled=false;$('gui').textContent='Bình chọn nụ cười này'}
+function het(){dangGui=false;$('gui').disabled=$('dong').disabled=false;$('gui').textContent=dangDoi?'Đổi sang nụ cười này':'Bình chọn nụ cười này'}
 function lamMoi(){return goi('duLieuBinhChon',[],3).then(function(d){D=d;ve()},ve)}
 (function cho(){setTimeout(function(){
   if(!D||D.trangThai==='CHỜ'||(D.trangThai==='MỞ'&&!D.anh.length&&!doc(khoa())))lamMoi().then(cho);else cho();
