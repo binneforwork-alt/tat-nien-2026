@@ -23,12 +23,12 @@ function linkBau(){return new URL('./',location.href.split(/[?#]/)[0]).href}
 /* Ảnh: thử 2 đường của Google, không được thì lấy qua máy chủ */
 function ganAnh(img,id,rong){
   var ds=['https://lh3.googleusercontent.com/d/'+id+'=w'+rong,'https://drive.google.com/thumbnail?id='+id+'&sz=w'+rong],i=0;
-  img.referrerPolicy='no-referrer';
+  img.referrerPolicy='no-referrer';img._id=id;
   img.onerror=function(){
     i++;
     if(i<ds.length){img.src=ds[i];return}
     img.onerror=null;
-    goi('anhDuPhong',[id],2).then(function(s){if(s)img.src=s},function(){});
+    goi('anhDuPhong',[id],2).then(function(s){if(s&&img._id===id)img.src=s},function(){});
   };
   img.src=ds[0];
 }
