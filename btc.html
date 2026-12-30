@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Tất niên Việt Hương 2026</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23004aad'/%3E%3Cpath d='M14 26Q32 54 50 26' fill='none' stroke='%23ffc629' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chung.css">
+<script src="chung.js"></script>
+<script src="qr.js"></script>
+<style>
+main{max-width:720px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:1.5rem;font-weight:800}
+h2{font-size:1.15rem;font-weight:800;margin:28px 0 8px}
+.nho{font-size:.92rem}
+.tt{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#cfdef4;border-radius:14px;padding:4px;margin-top:14px}
+.tt button{min-height:56px;border-radius:11px;background:none;font-weight:700}
+.tt button[aria-pressed=true]{background:var(--xanh);color:#fff;opacity:1}
+.bao{margin-top:12px;font-weight:600}
+.bao.canh{background:#fff3cd;border-radius:10px;padding:10px 12px}
+.so{font-size:3rem;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;color:var(--xanh)}
+.dem{display:flex;align-items:baseline;gap:10px;margin-top:20px}
+.vien{min-height:44px;padding:8px 16px;border-radius:11px;background:#fff;border:2px solid var(--xanh);color:var(--xanh);font-weight:700}
+ul{list-style:none;padding:0;margin:0}
+li{display:grid;grid-template-columns:2.6rem 56px 1fr auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #c6d6ee}
+li img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:#c9daf3}
+li b{font-variant-numeric:tabular-nums}
+li .hang{font-weight:800;color:var(--xanh)}
+li small{display:block;color:var(--do);font-weight:600}
+li button{min-height:44px;padding:6px 10px;background:none;color:var(--xanh);font-weight:600;text-decoration:underline}
+.qr{background:#fff;padding:8px;width:min(100%,300px);border-radius:12px}.qr svg{display:block;width:100%;height:auto}
+.lk{word-break:break-all;color:var(--xanh);font-weight:600}
+</style></head><body><main>
+<h1>Điều khiển bình chọn</h1>
+<p class="nho" id="dot"></p>
+<div class="tt" id="tt"><button data-t="CHỜ">Chờ</button><button data-t="MỞ">Mở cổng</button><button data-t="ĐÓNG">Đóng cổng</button></div>
+<p class="bao" id="bao" role="status">Đang tải…</p>
+<div class="dem"><span class="so" id="tong">0</span><span>phiếu hợp lệ</span></div>
+<h2>Xếp hạng và ảnh</h2>
+<button class="vien" id="cn">Cập nhật ảnh từ Drive</button>
+<ul id="ds"></ul>
+<div id="khuan" hidden><h2>Ảnh đã gỡ</h2><ul id="an"></ul></div>
+<h2>Mã QR và đường link</h2>
+<div class="qr" id="qr"></div>
+<p style="margin-top:10px"><a class="lk" target="_blank" rel="noopener" id="lk"></a></p>
+<p style="margin-top:10px"><a class="lk" target="_blank" rel="noopener" id="mh">Mở màn hình hội trường</a></p>
+</main><script>
+var B={k:maBTC(),link:linkBau()},ban=false,D=null;
+veQR($('qr'),B.link);$('lk').textContent=$('lk').href=B.link;$('mh').href=B.link+'manhinh.html#k='+encodeURIComponent(B.k);
+function hang(a,an){
+  var li=tao('li'),i=tao('img');i.alt='';i.loading='lazy';ganAnh(i,a.id,160);
+  li.appendChild(tao('span','hang',!an&&a.phieu&&a.hang<=D.soGiai?'G'+a.hang:''));li.appendChild(i);
+  var t=tao('span','','Số '+a.so+(a.ten?', '+a.ten:''));if(a.dongPhieu&&a.hang<=D.soGiai+1)t.appendChild(tao('small','','Bằng phiếu với ảnh khác'));
+  li.appendChild(t);li.appendChild(tao('b','',an?'':a.phieu));
+  var n=tao('button','',an?'Hiện lại':'Gỡ');n.onclick=function(){lam('btcAnAnh',[B.k,a.id,!an],'Đang cập nhật…')};li.appendChild(n);return li;
+}
+function ve(d){
+  D=d;$('dot').textContent='Đợt: '+d.dot+'. '+(d.dungSo?'Mỗi số bốc thăm một phiếu.':'Mỗi điện thoại một phiếu.');
+  $('tong').textContent=d.tong;
+  [].forEach.call($('tt').children,function(b){b.setAttribute('aria-pressed',b.dataset.t===d.trangThai)});
+  var thu=/^thử/i.test(d.dot),m={'CHỜ':'Khách chưa thấy ảnh và chưa biết có bình chọn.','MỞ':'Khách đang bình chọn.','ĐÓNG':'Không nhận thêm phiếu. Kết quả đã ghi vào tab KẾT QUẢ.'}[d.trangThai];
+  $('bao').textContent=m+(thu?' Đang ở đợt thử: trước tiệc, đổi ô Đợt bình chọn trong Google Sheet thành Chính thức.':'');
+  $('bao').classList.toggle('canh',thu);
+  $('ds').textContent='';d.hang.forEach(function(a){$('ds').appendChild(hang(a))});
+  if(!d.hang.length)$('ds').appendChild(tao('p','bao','Chưa có ảnh. Tải ảnh vào thư mục Drive rồi bấm Cập nhật ảnh.'));
+  $('an').textContent='';d.an.forEach(function(a){$('an').appendChild(hang(a,true))});$('khuan').hidden=!d.an.length;
+}
+function khoaNut(x){ban=x;[].forEach.call(document.querySelectorAll('button'),function(b){b.disabled=x})}
+function lam(h,ds,chu){if(ban)return;khoaNut(true);if(chu)$('bao').textContent=chu;
+  return goi(h,ds,2).then(function(d){ve(d);khoaNut(false)},function(e){khoaNut(false);$('bao').textContent='Chưa làm được: '+(e&&e.message||'lỗi mạng')+'. Bấm lại để thử.'})}
+[].forEach.call($('tt').children,function(b){b.onclick=function(){if(D&&b.dataset.t!==D.trangThai)lam('btcTrangThai',[B.k,b.dataset.t],'Đang đổi trạng thái…')}});
+$('cn').onclick=function(){lam('btcDuLieu',[B.k,true],'Đang đọc thư mục Drive…')};
+lam('btcDuLieu',[B.k,true],'Đang đọc thư mục Drive…');
+setInterval(function(){if(!ban&&!document.hidden)goi('btcDuLieu',[B.k,false],0).then(function(d){if(!ban)ve(d)},function(){})},10000);
+</script></body></html>

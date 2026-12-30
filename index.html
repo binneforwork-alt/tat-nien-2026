@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Tất niên Việt Hương 2026</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23004aad'/%3E%3Cpath d='M14 26Q32 54 50 26' fill='none' stroke='%23ffc629' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chung.css">
+<script src="chung.js"></script>
+<style>
+.dau{background:var(--xanh);color:#fff;padding:28px 20px 64px;text-align:center;border-radius:0 0 50% 50%/0 0 56px 56px}
+.dau .cty{font-weight:600;font-size:.95rem;color:#d5e4fb}
+.dau h1{font-weight:900;font-size:clamp(2.1rem,10.5vw,3.6rem);line-height:1.08;margin-top:8px;text-wrap:balance}
+.dau .cuoi{width:120px;margin:10px auto 0}
+.dau p.mo{margin-top:12px;font-size:1.02rem}
+main{max-width:860px;margin:-28px auto 0;padding:0 14px 48px}
+.luoi{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:640px){.luoi{grid-template-columns:repeat(4,1fr)}}
+.o{position:relative;padding:0;background:#c9daf3;border-radius:14px;overflow:hidden;aspect-ratio:4/5;display:block;width:100%}
+.o img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.o span{position:absolute;left:0;right:0;bottom:0;padding:28px 10px 9px;text-align:left;color:#fff;font-weight:700;font-size:.9rem;line-height:1.25;background:linear-gradient(transparent,rgba(0,26,70,.85))}
+.o:active{transform:scale(.98)}
+dialog{border:0;padding:0;margin:auto;width:min(100vw - 20px,460px);max-height:calc(100dvh - 20px);border-radius:20px;background:#fff;color:var(--muc);overflow:auto}
+dialog::backdrop{background:rgba(0,26,70,.8)}
+.to{display:block;width:100%;max-height:52dvh;object-fit:contain;background:var(--xanhdam);min-height:200px}
+.duoi{padding:16px 18px 18px}
+.duoi h2{font-size:1.3rem;font-weight:800;line-height:1.25}
+label{display:block;margin-top:12px;font-weight:600}
+#so{width:100%;margin-top:6px;padding:12px 14px;font-size:1.4rem;font-weight:700;border:2px solid #9db8e0;border-radius:12px;background:#fff}
+#so:focus{border-color:var(--xanh)}
+.loi{color:var(--do);font-weight:600;margin-top:10px}
+.nut{width:100%;min-height:54px;border-radius:14px;background:var(--mai);font-weight:800;font-size:1.12rem;margin-top:14px;padding:10px}
+.phu{width:100%;min-height:46px;background:none;font-weight:600;margin-top:4px;color:var(--xanh)}
+.tin{background:#fff;border-radius:20px;padding:28px 20px;text-align:center;max-width:460px;margin:0 auto}
+.tin h2{font-size:1.5rem;font-weight:800;line-height:1.25;text-wrap:balance}
+.tin p{margin-top:10px}
+.tin img{width:100%;max-height:52dvh;object-fit:cover;border-radius:14px;display:block;margin-bottom:6px;background:#c9daf3}
+.tin .cuoi{width:150px;margin:0 auto 12px}
+.tin .cuoi path{stroke-dasharray:240;animation:ve .7s ease-out both}
+@keyframes ve{from{stroke-dashoffset:240}to{stroke-dashoffset:0}}
+</style></head><body>
+<header class="dau">
+  <p class="cty">Tất niên Việt Hương 2026</p>
+  <h1 id="tieude"></h1>
+  <svg class="cuoi" viewBox="0 0 200 60" aria-hidden="true"><path d="M12 12 Q100 78 188 12"/></svg>
+  <p class="mo" id="mo"></p>
+</header>
+<main>
+  <div id="luoi" class="luoi" hidden></div>
+  <div id="tin" class="tin" hidden aria-live="polite"></div>
+</main>
+<dialog id="hop" aria-labelledby="hten">
+  <img class="to" id="hanh" alt="">
+  <form class="duoi" id="mau" novalidate>
+    <h2 id="hten"></h2>
+    <div id="oso"><label for="so">Số bốc thăm của bạn</label>
+    <input id="so" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off"></div>
+    <p class="loi" id="loi" role="alert" hidden></p>
+    <button class="nut" id="gui" type="submit">Bình chọn nụ cười này</button>
+    <button class="phu" id="dong" type="button">Xem ảnh khác</button>
+  </form>
+</dialog>
+<script>
+var D=null,chon=null,dangGui=false,bo={};
+function doc(k){try{return localStorage.getItem(k)}catch(e){return bo[k]||null}}
+function ghi(k,v){bo[k]=v;try{localStorage.setItem(k,v)}catch(e){}}
+var tb=doc('vh_tb');
+if(!tb){tb='m'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,8);ghi('vh_tb',tb)}
+function khoa(){return 'vh_phieu_'+D.dot}
+function tron(ds){ds=ds.slice();for(var i=ds.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=ds[i];ds[i]=ds[j];ds[j]=t}return ds}
+function dau(t,m){$('tieude').textContent=t;$('mo').textContent=m||'';$('mo').hidden=!m}
+function tin(h,p,them){var b=$('tin');b.textContent='';if(them)them(b);b.appendChild(tao('h2','',h));if(p)b.appendChild(tao('p','',p));b.hidden=false;$('luoi').hidden=true}
+function nutTai(b){var n=tao('button','nut','Tải lại');n.onclick=function(){n.disabled=true;lamMoi()};b.appendChild(n)}
+function ve(){
+  if(!D){dau('Chúc mừng năm mới');tin('Chưa kết nối được','Kiểm tra mạng rồi bấm Tải lại.');nutTai($('tin'));return}
+  $('tin').hidden=true;$('luoi').hidden=true;
+  if(D.trangThai==='CHỜ'){dau('Chúc mừng năm mới');tin('Điều bất ngờ sắp bắt đầu','Giữ trang này mở, trang sẽ tự cập nhật.');nutTai($('tin'));return}
+  var cu=null;try{cu=JSON.parse(doc(khoa()))}catch(e){}
+  if(cu){xong(cu);return}
+  dau('Nụ cười Việt Hương',D.trangThai==='MỞ'?'Chạm vào nụ cười bạn thích nhất. Mỗi người có một phiếu.':'');
+  if(D.trangThai==='ĐÓNG'){tin('Đã đóng bình chọn','Kết quả sẽ được công bố trên sân khấu.');return}
+  if(!D.anh.length){tin('Ảnh đang được tải lên','Trang sẽ tự cập nhật sau ít giây.');nutTai($('tin'));return}
+  var l=$('luoi');l.textContent='';
+  tron(D.anh).forEach(function(a){
+    var o=tao('button','o');o.type='button';
+    var i=tao('img');i.loading='lazy';i.alt='';ganAnh(i,a.id,480);
+    o.appendChild(i);o.appendChild(tao('span','',a.ten?a.so+'. '+a.ten:'Số '+a.so));
+    o.setAttribute('aria-label',tenAnh(a));
+    o.onclick=function(){mo(a)};l.appendChild(o);
+  });
+  l.hidden=false;
+}
+function xong(p){
+  dau('Cảm ơn bạn');
+  tin('Đã ghi nhận phiếu của bạn','Kết quả sẽ được công bố trên sân khấu.',function(b){
+    if(p.id){var i=tao('img');i.alt='Ảnh bạn đã bình chọn: '+p.ten;ganAnh(i,p.id,800);b.appendChild(i);
+    b.insertAdjacentHTML('beforeend','<svg class="cuoi" viewBox="0 0 200 60" aria-hidden="true"><path d="M12 12 Q100 78 188 12"/></svg>')}
+  });
+  scrollTo(0,0);
+}
+function loi(t){$('loi').textContent=t||'';$('loi').hidden=!t}
+function mo(a){chon=a;loi('');$('hten').textContent=tenAnh(a);$('hanh').alt=tenAnh(a);$('hanh').removeAttribute('src');ganAnh($('hanh'),a.id,1000);$('oso').hidden=!D.dungSo;$('hop').showModal();$('hop').scrollTop=0;$('dong').focus({preventScroll:true})}
+$('dong').onclick=function(){if(!dangGui)$('hop').close()};
+$('hop').addEventListener('cancel',function(e){if(dangGui)e.preventDefault()});
+$('hop').onclick=function(e){if(e.target===$('hop')&&!dangGui)$('hop').close()};
+$('mau').onsubmit=function(e){
+  e.preventDefault();if(dangGui)return;
+  var so=$('so').value.trim();
+  if(D.dungSo&&(!/^\d+$/.test(so)||+so<1||+so>D.soMax)){loi('Nhập số bốc thăm in trên phiếu bạn nhận lúc check-in (từ 1 đến '+D.soMax+').');$('so').focus();return}
+  loi('');dangGui=true;$('gui').disabled=$('dong').disabled=true;$('gui').textContent='Đang gửi phiếu…';
+  var a=chon;
+  goi('guiPhieu',[{dot:D.dot,so:so,tb:tb,anh:a.id}]).then(function(r){
+    het();
+    if(r.ok){var b=D.anh.filter(function(x){return x.id===r.anh})[0];var p=b?{id:b.id,ten:tenAnh(b)}:{};ghi(khoa(),JSON.stringify(p));$('hop').close();xong(p);return}
+    if(r.ma==='SAI_SO')loi('Số bốc thăm chưa đúng. Kiểm tra lại số trên phiếu của bạn.');
+    else if(r.ma==='SO_DA_DUNG')loi('Số '+so+' đã được dùng để bình chọn. Kiểm tra lại số của bạn, hoặc báo ban tổ chức.');
+    else if(r.ma==='MAT_ANH'){$('hop').close();lamMoi()}
+    else{$('hop').close();lamMoi()}
+  },function(){het();loi('Chưa gửi được phiếu. Kiểm tra mạng rồi bấm lại nút bình chọn.')});
+};
+function het(){dangGui=false;$('gui').disabled=$('dong').disabled=false;$('gui').textContent='Bình chọn nụ cười này'}
+function lamMoi(){return goi('duLieuBinhChon',[],3).then(function(d){D=d;ve()},ve)}
+(function cho(){setTimeout(function(){
+  if(!D||D.trangThai==='CHỜ'||(D.trangThai==='MỞ'&&!D.anh.length&&!doc(khoa())))lamMoi().then(cho);else cho();
+},20000+Math.random()*10000)})();
+dau('Chúc mừng năm mới');tin('Đang tải…','');lamMoi();
+</script></body></html>

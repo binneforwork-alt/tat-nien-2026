@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Tất niên Việt Hương 2026</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23004aad'/%3E%3Cpath d='M14 26Q32 54 50 26' fill='none' stroke='%23ffc629' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chung.css">
+<script src="chung.js"></script>
+<script src="qr.js"></script>
+<style>
+html,body{height:100%}
+body{background:var(--xanh);color:#fff;overflow:hidden}
+section{position:fixed;inset:0;padding:4vh 4vw}
+h1{font-weight:900;line-height:1.05;text-wrap:balance}
+#cho,#dong{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#cho h1,#dong h1{font-size:8.5vw}
+#cho .cuoi,#dong .cuoi{width:26vw;margin-top:3vh}
+#cho p,#dong p{font-size:2.4vw;margin-top:3vh;font-weight:600}
+#mo{display:grid;grid-template-columns:1fr 34vw;gap:4vw;align-items:center}
+.khung{position:relative;height:92vh;border-radius:2vw;overflow:hidden;background:var(--xanhdam)}
+.khung img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .8s}
+.khung img.ro{opacity:1}
+.khung p{position:absolute;left:0;bottom:0;background:var(--mai);color:var(--muc);font-weight:800;font-size:2vw;padding:1vh 1.6vw;border-radius:0 1.4vw 0 0}
+#mo h1{font-size:4.6vw}
+.qr{background:#fff;border-radius:1.4vw;padding:.8vw;width:min(30vw,50vh);margin-top:3vh}.qr svg{display:block;width:100%;height:auto}
+#mo .hd{font-size:1.8vw;font-weight:700;margin-top:2.4vh}
+#mo .dem{font-size:1.6vw;font-weight:600;margin-top:1vh}
+#giai{display:grid;grid-template-columns:1.1fr 1fr;gap:4vw;align-items:center}
+#giai h1{font-size:9vw;color:var(--mai)}
+#giai h2{font-size:4.6vw;font-weight:800;line-height:1.15;margin-top:2vh;text-wrap:balance}
+#giai p{font-size:2.4vw;margin-top:2vh;font-weight:600}
+#giai .cuoi{width:20vw;margin-top:3vh}
+#giai .cuoi path{stroke-dasharray:240}
+.vao .cuoi path{animation:ve .9s .3s ease-out both}
+@keyframes ve{from{stroke-dashoffset:240}to{stroke-dashoffset:0}}
+.gy{position:fixed;right:1vw;bottom:1vh;font-size:max(12px,.8vw);color:#c5d9f7;margin:0}
+</style></head><body>
+<section id="cho"><h1>Chúc mừng năm mới</h1><svg class="cuoi" viewBox="0 0 200 60" aria-hidden="true"><path d="M12 12 Q100 78 188 12"/></svg><p>Tất niên Việt Hương 2026</p></section>
+<section id="mo" hidden>
+  <div class="khung" id="khung"><img alt=""><img alt=""><p id="ten"></p></div>
+  <div><h1>Nụ cười Việt Hương</h1><div class="qr" id="qr"></div><p class="hd">Quét mã để bình chọn nụ cười bạn thích nhất</p><p class="dem" id="dem"></p></div>
+</section>
+<section id="dong" hidden><h1>Nụ cười Việt Hương</h1><svg class="cuoi" viewBox="0 0 200 60" aria-hidden="true"><path d="M12 12 Q100 78 188 12"/></svg><p id="kp"></p></section>
+<section id="giai" hidden><div class="khung"><img id="ga" class="ro" alt=""></div><div><h1 id="gh"></h1><h2 id="gt"></h2><p id="gp"></p><svg class="cuoi" viewBox="0 0 200 60" aria-hidden="true"><path d="M12 12 Q100 78 188 12"/></svg></div></section>
+<p class="gy" id="gy" hidden>Phím → hoặc bấm chuột: giải tiếp theo. Phím ←: quay lại. F11: toàn màn hình</p>
+<script>
+var B={k:maBTC(),link:linkBau()},D={trangThai:'CHỜ',anh:[],giai:[]},buoc=0,vt=-1,lop=0;
+veQR($('qr'),B.link);
+function hien(id){['cho','mo','dong','giai'].forEach(function(x){$(x).hidden=x!==id});$('gy').hidden=!(id==='dong'&&D.giai.length)}
+function ve(){
+  if(D.trangThai==='CHỜ'){buoc=0;hien('cho')}
+  else if(D.trangThai==='MỞ'){buoc=0;$('dem').textContent=D.tong+' phiếu đã gửi';hien('mo');if(vt<0)chay()}
+  else if(!buoc){$('kp').textContent=D.giai.length?D.tong+' phiếu đã gửi. Chuẩn bị công bố kết quả':'Đã đóng bình chọn';hien('dong');
+    D.giai.forEach(function(a){var i=new Image();ganAnh(i,a.id,1600)})}
+}
+function giai(){
+  if(!buoc){ve();return}
+  var a=D.giai[D.giai.length-buoc];
+  $('gh').textContent='Giải '+a.hang;$('gt').textContent=tenAnh(a);$('gp').textContent=a.phieu+' phiếu bình chọn';
+  $('ga').removeAttribute('src');ganAnh($('ga'),a.id,1600);$('giai').classList.remove('vao');void $('giai').offsetWidth;$('giai').classList.add('vao');hien('giai');
+}
+function di(n){if(D.trangThai!=='ĐÓNG'||!D.giai.length)return;var m=Math.max(0,Math.min(D.giai.length,buoc+n));if(m!==buoc){buoc=m;giai()}}
+onkeydown=function(e){if(['ArrowRight','PageDown',' ','Enter'].indexOf(e.key)>=0){e.preventDefault();di(1)}else if(['ArrowLeft','PageUp'].indexOf(e.key)>=0){e.preventDefault();di(-1)}};
+onclick=function(){di(1)};
+function chay(){
+  if(D.trangThai!=='MỞ'||!D.anh.length)return;
+  vt=(vt+1)%D.anh.length;var a=D.anh[vt],h=$('khung').querySelectorAll('img');lop=1-lop;
+  var i=h[lop],k=h[1-lop];
+  i.onload=function(){i.classList.add('ro');k.classList.remove('ro');$('ten').textContent=a.ten?a.so+'. '+a.ten:'Số '+a.so};
+  ganAnh(i,a.id,1600);
+}
+setInterval(chay,4500);
+(function lap(){goi('manHinh',[B.k],0).then(function(d){
+  /* đang công bố thì giữ nguyên danh sách giải */
+  if(!(buoc&&d.trangThai==='ĐÓNG')){D=d;ve()}
+},function(){}).then(function(){setTimeout(lap,D.trangThai==='MỞ'?6000:4000)})})();
+</script></body></html>

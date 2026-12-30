@@ -1,0 +1,12 @@
+:root{--xanh:#004aad;--xanhdam:#00327a;--mai:#ffc629;--do:#d3212c;--nen:#eaf1fb;--muc:#0c2450;--trang:#fff}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Montserrat,"Segoe UI",Roboto,Arial,sans-serif;color:var(--muc);background:var(--nen);line-height:1.45;font-weight:500}
+h1,h2,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--mai);outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+[hidden]{display:none!important}
+.cuoi{display:block;fill:none;stroke:var(--mai);stroke-width:12;stroke-linecap:round}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
